@@ -343,4 +343,8 @@ else
   echo "未启用任何第三方插件"
 fi
 
+# authorized_keys
+mkdir -p package/base-files/files/etc/dropbear
+echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCm/fzBKSSrwR8taYQURb/0p21tBpk6QCL9JviqUOvj' > package/base-files/files/etc/dropbear/authorized_keys
+
 echo "🎉 diy-part1.sh 执行完毕"
