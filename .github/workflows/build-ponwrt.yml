@@ -55,7 +55,7 @@ on:
       profile:
         description: "机型 profile (all=全机型编译)"
         required: true
-        default: "fiberhome_hg5585f-ct"
+        default: "fiberhome_hg5382a"
         type: choice
         options:
           - fiberhome_hg5585f-cu
@@ -116,7 +116,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # 350 分钟接近 GitHub-hosted 6 小时上限；首次冷构建（工具链+全量 kmod）
     # 在 4 核 16G runner 上可能超时，建议拆出 toolchain-only 预热 job。
     timeout-minutes: 350
@@ -726,7 +726,7 @@ jobs:
       # 20. 上传 bin 目录
       # =========================================================
       - name: Upload bin directory
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
         with:
           name: OpenWrt_bin_${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
@@ -749,7 +749,7 @@ jobs:
           echo "status=success" >> "$GITHUB_OUTPUT"
 
       - name: Upload firmware directory
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         if: steps.organize.outputs.status == 'success'
         with:
           name: OpenWrt_firmware_${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
