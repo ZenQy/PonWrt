@@ -11,7 +11,7 @@ env:
   # 由 fw_author 输入项覆盖，留空则 qwe
   FW_AUTHOR: ${{ github.event.inputs.fw_author || 'qwe' }}
   REPO_URL: ${{ github.event.inputs.source == 'pbs05/ponwrt' && 'https://github.com/pbs05/ponwrt' || 'https://github.com/qwe3017/ponwrt' }}
-  FEEDS_CONF: ''
+  FEEDS_CONF: ""
   DIY_P1_SH: diy-part1.sh
   DIY_P2_SH: diy-part2.sh
   UPLOAD_BIN_DIR: false
@@ -26,8 +26,8 @@ env:
   PROFILE: ${{ github.event.inputs.profile || 'fiberhome_hg5585f-ct' }}
   BUILD_SCOPE: ${{ github.event.inputs.scope || 'firmware' }}
   IGNORE_CACHE: ${{ github.event.inputs.ignore_cache || 'false' }}
-  FW_BUILD_TIME: ''                 # 留空 = 自动取构建时时间（Asia/Shanghai）
-  FW_DESC_SUFFIX: ''               # 留空 = "· qwe · <构建时间>"；填了则完全自定义
+  FW_BUILD_TIME: "" # 留空 = 自动取构建时时间（Asia/Shanghai）
+  FW_DESC_SUFFIX: "" # 留空 = "· qwe · <构建时间>"；填了则完全自定义
 
   # =========================================================
   # 加密加速开关（★ 本次新增，写在这里才是 workflow 级 env）
@@ -46,8 +46,8 @@ env:
   #   三个开关统一用 "== '1'"：只有显式传 '1' 才开，其余（0 / 空 / null）全关。
   # =========================================================
   OPT_CRYPTO_ARM64CE: ${{ github.event.inputs.opt_arm64ce == '1' && '1' || '0' }}
-  OPT_CRYPTO_CHACHA:  ${{ github.event.inputs.opt_chacha  == '1' && '1' || '0' }}
-  OPT_CRYPTO_EIP93:   ${{ github.event.inputs.opt_eip93   == '1' && '1' || '0' }}
+  OPT_CRYPTO_CHACHA: ${{ github.event.inputs.opt_chacha  == '1' && '1' || '0' }}
+  OPT_CRYPTO_EIP93: ${{ github.event.inputs.opt_eip93   == '1' && '1' || '0' }}
 
   # ---- FTTR 相关仓库 ----
   # 填 none = 本次不拉这些仓库，FTTR 相关包整体跳过
@@ -63,29 +63,29 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: '编译源码仓库'
+        description: "编译源码仓库"
         required: true
-        default: 'pbs05/ponwrt'
+        default: "pbs05/ponwrt"
         type: choice
         options:
           - fork
           - pbs05/ponwrt
       branch:
-        description: 'ponwrt 源码分支'
+        description: "ponwrt 源码分支"
         required: true
-        default: 'master'
+        default: "master"
       soc:
-        description: 'SoC 平台'
+        description: "SoC 平台"
         required: true
-        default: 'an7581'
+        default: "an7581"
         type: choice
         options:
           - an7581
           - an7583
       profile:
-        description: '机型 profile (all=全机型编译)'
+        description: "机型 profile (all=全机型编译)"
         required: true
-        default: 'fiberhome_hg5585f-ct'
+        default: "fiberhome_hg5585f-ct"
         type: choice
         options:
           - fiberhome_hg5585f-cu
@@ -107,81 +107,81 @@ on:
       # upload_release / ssh）一律是 choice + 字符串，保持一致；且 boolean
       # 输入在 API 重跑 / repository_dispatch 时拿不到值，会退化成空串。
       opt_arm64ce:
-        description: 'arm64 汇编加密实现（AN7581 走 NEON 位切片 / AN7583 走 CE，按 SoC 自动选）'
+        description: "arm64 汇编加密实现（AN7581 走 NEON 位切片 / AN7583 走 CE，按 SoC 自动选）"
         required: false
-        default: '0'
+        default: "0"
         type: choice
         options:
-          - '0'
-          - '1'
+          - "0"
+          - "1"
 
       opt_chacha:
-        description: 'ChaCha20-Poly1305 NEON（Xray / sing-box / WireGuard 推荐）。注：机型 configs 里 chacha20 三个包本就默认 =y，此开关主要额外带 gcm/ccm/ctr/xts'
+        description: "ChaCha20-Poly1305 NEON（Xray / sing-box / WireGuard 推荐）。注：机型 configs 里 chacha20 三个包本就默认 =y，此开关主要额外带 gcm/ccm/ctr/xts"
         required: false
-        default: '0'
+        default: "0"
         type: choice
         options:
-          - '0'
-          - '1'
+          - "0"
+          - "1"
 
       opt_eip93:
-        description: 'EIP93 硬件加密引擎（仅大块 IPSec / 大文件 TLS 有收益，小包更慢）'
+        description: "EIP93 硬件加密引擎（仅大块 IPSec / 大文件 TLS 有收益，小包更慢）"
         required: false
-        default: '0'
+        default: "0"
         type: choice
         options:
-          - '0'
-          - '1'
+          - "0"
+          - "1"
 
       scope:
-        description: '构建范围 (toolchain-only 仅预热工具链缓存)'
+        description: "构建范围 (toolchain-only 仅预热工具链缓存)"
         required: true
-        default: 'firmware'
+        default: "firmware"
         type: choice
         options:
           - firmware
           - toolchain-only
       ignore_cache:
-        description: '忽略工具链缓存强制重编'
+        description: "忽略工具链缓存强制重编"
         required: false
-        default: 'false'
+        default: "false"
         type: choice
         options:
-          - 'false'
-          - 'true'
+          - "false"
+          - "true"
       # 覆盖口：不填即为 env.FW_AUTHOR 的 "qwe"。保留输入项仅为临时指定其他作者。
       fw_author:
-        description: '覆盖固件版本后缀的作者名（LuCI 概览页「固件版本」）。留空 = qwe'
+        description: "覆盖固件版本后缀的作者名（LuCI 概览页「固件版本」）。留空 = qwe"
         required: false
-        default: 'qwe'
+        default: "qwe"
       upload_release:
-        description: '固件发布到 Release（false 则只传 Artifact）'
+        description: "固件发布到 Release（false 则只传 Artifact）"
         required: false
-        default: 'true'
+        default: "true"
         type: choice
         options:
-          - 'true'
-          - 'false'
+          - "true"
+          - "false"
       private_repo:
-        description: '拉取私有仓库（FTTR 三件套来源，需凭证）'
+        description: "拉取私有仓库（FTTR 三件套来源，需凭证）"
         required: false
-        default: 'qwe-qaq/openwrt-fttr'
+        default: "qwe-qaq/openwrt-fttr"
         type: choice
         options:
           - qwe-qaq/openwrt-fttr
           - none
       private_repo_branch:
-        description: '私有仓库分支'
+        description: "私有仓库分支"
         required: false
-        default: 'main'
+        default: "main"
       ssh:
-        description: 'SSH connection to Actions (仅 main 分支、仓库所有者可触发)'
+        description: "SSH connection to Actions (仅 main 分支、仓库所有者可触发)"
         required: false
-        default: 'false'
+        default: "false"
         type: choice
         options:
-          - 'false'
-          - 'true'
+          - "false"
+          - "true"
 
 # 最小权限：发布阶段需要 contents: write；清理阶段需要 actions: read/write
 permissions:
@@ -594,7 +594,6 @@ jobs:
           cd "$BUILD_ROOT/openwrt"
           chmod +x "$GITHUB_WORKSPACE/$DIY_P1_SH"
           "$GITHUB_WORKSPACE/$DIY_P1_SH"
-
 
       # =========================================================
       # 6. 加载 .config —— 源码基座 defconfig 打底 + 机型精简配置追加
@@ -1108,6 +1107,9 @@ jobs:
         if: env.UPLOAD_FIRMWARE == 'true' && steps.compile.outputs.status == 'success'
         run: |
           cd "$BUILD_ROOT"/openwrt/bin/targets/*/*
+          if [ -f "$BUILD_ROOT"/openwrt/.config ]; then
+            cp "$BUILD_ROOT"/openwrt/.config ponwrt.config
+          fi
           rm -rf packages
           echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
           echo "status=success" >> "$GITHUB_OUTPUT"
@@ -1187,6 +1189,7 @@ jobs:
             ${{ env.FIRMWARE }}/*.tar.gz
             ${{ env.FIRMWARE }}/*.manifest
             ${{ env.FIRMWARE }}/*.json
+            ${{ env.FIRMWARE }}/*.config
 
       # =========================================================
       # 23. 清理旧记录
@@ -1206,6 +1209,6 @@ jobs:
         with:
           keep_latest: 10
           delete_tags: true
-          delete_tag_pattern: '^${{ env.DEVICE_NAME }}-'
+          delete_tag_pattern: "^${{ env.DEVICE_NAME }}-"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
