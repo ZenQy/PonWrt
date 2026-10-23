@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+
+CFG=package/base-files/files/bin/config_generate
+# 修改机器名称
+sed -i 's/ponwrt/PonWrt/g' $CFG
+# 修改默认IP
+sed -i 's/192.168.1.1/10.0.0.1/g' $CFG
+# 修改时区
+sed -i "s/'UTC'/'CST-8'\n   set system.@system[-1].zonename='Asia\/Shanghai'/g" $CFG
+# 修改 ntp server
+sed -i 's/time.apple.com/ntp.aliyun.com/g' $CFG
+sed -i 's/time1.google.com/ntp.tencent.com/g' $CFG
+sed -i '/time.cloudflare.com/d' $CFG
+sed -i '/pool.ntp.org/d' $CFG
+
+# 替换默认主题,并移除其他主题依赖
+sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-light/Makefile
+sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-nginx/Makefile
+# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-ssl-nginx/Makefile
+
+# 添加第三方仓库
+mkdir -p package/custom
+cd package/custom
+
+# 保留需要的软件
+if [ $ADD_PLUGIN ]; then
+
+  echo "✅ momo"
+  git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
+  echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
+  echo "CONFIG_PACKAGE_momo=y" >> ../../.config
+
+  echo "✅ onu"
+  git clone --depth=1 https://github.com/faadd2/luci-app-onu
+  echo "CONFIG_PACKAGE_luci-app-onu=y" >> ../../.config
+  echo "CONFIG_PACKAGE_luci-app-onu-internet=y" >> ../../.config
+  rm -rf luci-app-onu/luci-app-airoha-npu
+
+  echo "✅ pon-status + natmode"
+  git clone --depth=1 https://github.com/qwe-qaq/luci-app
+  echo "CONFIG_PACKAGE_luci-app-pon-status=y" >> ../../.config
+  echo "CONFIG_PACKAGE_luci-app-natmode=y" >> ../../.config
+
+  echo "✅ airoha-npu"
+  git clone --depth=1 https://github.com/luanmuc/luci-app-airoha-npu
+  echo "CONFIG_PACKAGE_luci-app-airoha-npu=y" >> ../../.config
+  echo "CONFIG_PACKAGE_luci-i18n-airoha-npu-zh-cn=y" >> ../../.config
+  PODIR="luci-app-airoha-npu/po"
+  if [ -f "$PODIR/zh_Hans/luci-app-airoha-npu.po" ]; then
+    grep -q '^"Language:' "$PODIR/zh_Hans/luci-app-airoha-npu.po" || \
+      sed -i 's/^msgstr ""$/msgstr ""\n"Language: zh_Hans\\n"/' "$PODIR/zh_Hans/luci-app-airoha-npu.po"
+    mv "$PODIR/zh_Hans/luci-app-airoha-npu.po" "$PODIR/zh_Hans/airoha-npu.po"
+    echo "✅ po 改名: luci-app-airoha-npu.po -> airoha-npu.po（luci.mk 按 LUCI_BASENAME 查找）"
+  fi
+
+fi
+
+cd ../base-files/files
+
+# authorized_keys
+mkdir -p etc/dropbear
+echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCm/fzBKSSrwR8taYQURb/0p21tBpk6QCL9JviqUOvj' > etc/dropbear/authorized_keys
+
+echo "🎉 diy.sh 执行完毕"
+exit 0
