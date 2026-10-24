@@ -34,7 +34,7 @@ jobs:
     # 350 分钟接近 GitHub-hosted 6 小时上限；首次冷构建（工具链+全量 kmod）
     # 在 4 核 16G runner 上可能超时，建议拆出 toolchain-only 预热 job。
     timeout-minutes: 350
-    if: ${{ github.event.repository.owner.id }} == ${{ github.event.sender.id }}
+    if: ${{ github.event.repository.owner.id == github.event.sender.id }}
 
     steps:
       - name: Checkout
@@ -78,7 +78,7 @@ jobs:
         uses: stupidloud/cachewrtbuild@main
         with:
           ccache: "true"
-          prefix: ${{ github.workspace }}/openwrt
+          prefix: ${{ env.OPENWRT_PATH }}
 
       - name: Install Feeds
         run: |
@@ -209,14 +209,10 @@ jobs:
           cd $OPENWRT_PATH
           mkdir -p files/etc/uci-defaults
           cp $GITHUB_WORKSPACE/$INIT_FILE files/etc/uci-defaults
-
-          # 可用内存(MiB) / 2GiB 每 job，下限 1、上限 nproc
-          JOBS=$(awk -v p="$(nproc)" '/^MemAvailable:/{m=int($2/2097152)+1} END{print m<p?m:p}' /proc/meminfo)
-          JOBS=$(( JOBS < 1 ? 1 : JOBS ))
-          echo "开始编译 (${JOBS} 线程)"
+          echo "开始编译 / 机型: ${PROFILE}"
           df -hT /
 
-          if make -j"${JOBS}"; then
+          if make -j$(nproc); then
             echo "多线程编译成功"
           elif make -j1; then
             echo "单线程编译成功"

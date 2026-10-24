@@ -36,23 +36,23 @@ if [ $ADD_PLUGIN ]; then
   echo "CONFIG_PACKAGE_luci-app-onu-internet=y" >> ../../.config
   rm -rf luci-app-onu/luci-app-airoha-npu
 
-  echo "✅ pon-status + natmode"
-  git clone --depth=1 https://github.com/qwe-qaq/luci-app
-  echo "CONFIG_PACKAGE_luci-app-pon-status=y" >> ../../.config
-  echo "CONFIG_PACKAGE_luci-app-natmode=y" >> ../../.config
+fi
 
-  echo "✅ airoha-npu"
-  git clone --depth=1 https://github.com/luanmuc/luci-app-airoha-npu
-  echo "CONFIG_PACKAGE_luci-app-airoha-npu=y" >> ../../.config
-  echo "CONFIG_PACKAGE_luci-i18n-airoha-npu-zh-cn=y" >> ../../.config
-  PODIR="luci-app-airoha-npu/po"
-  if [ -f "$PODIR/zh_Hans/luci-app-airoha-npu.po" ]; then
-    grep -q '^"Language:' "$PODIR/zh_Hans/luci-app-airoha-npu.po" || \
-      sed -i 's/^msgstr ""$/msgstr ""\n"Language: zh_Hans\\n"/' "$PODIR/zh_Hans/luci-app-airoha-npu.po"
-    mv "$PODIR/zh_Hans/luci-app-airoha-npu.po" "$PODIR/zh_Hans/airoha-npu.po"
-    echo "✅ po 改名: luci-app-airoha-npu.po -> airoha-npu.po（luci.mk 按 LUCI_BASENAME 查找）"
-  fi
+echo "✅ pon-status + natmode"
+git clone --depth=1 https://github.com/qwe-qaq/luci-app
+echo "CONFIG_PACKAGE_luci-app-pon-status=y" >> ../../.config
+echo "CONFIG_PACKAGE_luci-app-natmode=y" >> ../../.config
 
+echo "✅ airoha-npu"
+git clone --depth=1 https://github.com/luanmuc/luci-app-airoha-npu
+echo "CONFIG_PACKAGE_luci-app-airoha-npu=y" >> ../../.config
+echo "CONFIG_PACKAGE_luci-i18n-airoha-npu-zh-cn=y" >> ../../.config
+PODIR="luci-app-airoha-npu/po"
+if [ -f "$PODIR/zh_Hans/luci-app-airoha-npu.po" ]; then
+  grep -q '^"Language:' "$PODIR/zh_Hans/luci-app-airoha-npu.po" || \
+    sed -i 's/^msgstr ""$/msgstr ""\n"Language: zh_Hans\\n"/' "$PODIR/zh_Hans/luci-app-airoha-npu.po"
+  mv "$PODIR/zh_Hans/luci-app-airoha-npu.po" "$PODIR/zh_Hans/airoha-npu.po"
+  echo "✅ po 改名: luci-app-airoha-npu.po -> airoha-npu.po（luci.mk 按 LUCI_BASENAME 查找）"
 fi
 
 cd ../base-files/files
