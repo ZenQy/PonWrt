@@ -59,7 +59,7 @@ cd ../base-files/files
 
 # authorized_keys
 mkdir -p etc/dropbear
-echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCm/fzBKSSrwR8taYQURb/0p21tBpk6QCL9JviqUOvj' > etc/dropbear/authorized_keys
+echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCm/fzBKSSrwR8taYQURb/0p21tBpk6QCL9JviqUOvj zenith@linux' > etc/dropbear/authorized_keys
 
 echo "🎉 diy.sh 执行完毕"
 exit 0
