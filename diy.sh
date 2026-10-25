@@ -6,7 +6,7 @@ sed -i 's/ponwrt/PonWrt/g' $CFG
 # 修改默认IP
 sed -i 's/192.168.1.1/10.0.0.1/g' $CFG
 # 修改时区
-sed -i "s/'UTC'/'CST-8'\n   set system.@system[-1].zonename='Asia\/Shanghai'/g" $CFG
+sed -i "s/'UTC'/'CST-8'\n    set system.@system[-1].zonename='Asia\/Shanghai'/g" $CFG
 # 修改 ntp server
 sed -i 's/time.apple.com/ntp.aliyun.com/g' $CFG
 sed -i 's/time1.google.com/ntp.tencent.com/g' $CFG
@@ -15,8 +15,10 @@ sed -i '/pool.ntp.org/d' $CFG
 
 # 替换默认主题,并移除其他主题依赖
 sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-light/Makefile
-sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-nginx/Makefile
+# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-nginx/Makefile
 # sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-ssl-nginx/Makefile
+
+sed -i "19aexport TERM=xterm" package/base-files/files/etc/profile
 
 # 添加第三方仓库
 mkdir -p package/custom
@@ -27,14 +29,9 @@ if [ $ADD_PLUGIN ]; then
 
   echo "✅ momo"
   git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
+  echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
   echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
   echo "CONFIG_PACKAGE_momo=y" >> ../../.config
-
-  echo "✅ onu"
-  git clone --depth=1 https://github.com/faadd2/luci-app-onu
-  echo "CONFIG_PACKAGE_luci-app-onu=y" >> ../../.config
-  echo "CONFIG_PACKAGE_luci-app-onu-internet=y" >> ../../.config
-  rm -rf luci-app-onu/luci-app-airoha-npu
 
 fi
 

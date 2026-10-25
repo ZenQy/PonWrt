@@ -18,7 +18,6 @@ env:
   REPO_URL: https://github.com/pbs05/ponwrt
   REPO_BRANCH: master
   CONFIG_FILE: ponwrt.config
-  INIT_FILE: 99-default-settings
   DIY_SCRIPT: diy.sh
   FW_AUTHOR: Zenith
   TZ: Asia/Shanghai
@@ -83,6 +82,9 @@ jobs:
       - name: Install Feeds
         run: |
           cd $OPENWRT_PATH
+          sed -i '/routing/d' feeds.conf.default
+          sed -i '/telephony/d' feeds.conf.default
+          sed -i '/video/d' feeds.conf.default
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
@@ -206,8 +208,6 @@ jobs:
       - name: Generate Firmware
         run: |
           cd $OPENWRT_PATH
-          mkdir -p files/etc/uci-defaults
-          cp $GITHUB_WORKSPACE/$INIT_FILE files/etc/uci-defaults
           echo "开始编译 / 机型: ${PROFILE}"
           df -hT /
 
