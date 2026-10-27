@@ -32,6 +32,11 @@ if [ $ADD_PLUGIN ]; then
   echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
   echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
   echo "CONFIG_PACKAGE_momo=y" >> ../../.config
+  echo "CONFIG_PACKAGE_sing-box-tiny=y" >> ../../.config
+  echo "CONFIG_SING_BOX_TINY_BUILD_ACME=y" >> ../../.config
+  echo "CONFIG_SING_BOX_TINY_BUILD_GVISOR=y" >> ../../.config
+  echo "CONFIG_SING_BOX_TINY_BUILD_QUIC=y" >> ../../.config
+  echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
 
 fi
 
