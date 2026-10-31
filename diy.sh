@@ -7,11 +7,6 @@ sed -i 's/ponwrt/PonWrt/g' $CFG
 sed -i 's/192.168.1.1/10.0.0.1/g' $CFG
 # 修改时区
 sed -i "s/'UTC'/'CST-8'\n    set system.@system[-1].zonename='Asia\/Shanghai'/g" $CFG
-# 修改 ntp server
-sed -i 's/time.apple.com/ntp.aliyun.com/g' $CFG
-sed -i 's/time1.google.com/ntp.tencent.com/g' $CFG
-sed -i '/time.cloudflare.com/d' $CFG
-sed -i '/pool.ntp.org/d' $CFG
 
 # 替换默认主题,并移除其他主题依赖
 sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-light/Makefile
@@ -20,6 +15,24 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-light
 
 sed -i "19aexport TERM=xterm" package/base-files/files/etc/profile
 
+# 跟更默认设置
+sed -i '/uci commit/d' $CFG
+echo "uci -q del system.ntp.server" >> $CFG
+echo "uci -q add_list system.ntp.server='ntp.aliyun.com'" >> $CFG
+echo "uci -q add_list system.ntp.server='ntp.tencent.com'" >> $CFG
+echo "uci -q add_list network.lan.dns='114.114.114.114'" >> $CFG
+echo "uci -q add_list network.lan.dns='119.29.29.29'" >> $CFG
+echo "uci -q del network.wan" >> $CFG
+echo "uci -q set network.wan='interface'" >> $CFG
+echo "uci -q set network.wan.device='pon0.41'" >> $CFG
+echo "uci -q set network.wan.proto='pppoe'" >> $CFG
+echo "uci -q set network.wan.username='15955067171'" >> $CFG
+echo "uci -q set network.wan.password='00700196'" >> $CFG
+echo "uci -q set network.wan.norelease='1'" >> $CFG
+echo "uci -q set pon.line0_omci.loid='34550140977430000000'" >> $CFG
+
+echo "uci commit" >> $CFG
+
 # 添加第三方仓库
 mkdir -p package/custom
 cd package/custom
@@ -27,16 +40,30 @@ cd package/custom
 # 保留需要的软件
 if [ $ADD_PLUGIN ]; then
 
-  echo "✅ momo"
-  git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
-  echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
-  echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
-  echo "CONFIG_PACKAGE_momo=y" >> ../../.config
-  echo "CONFIG_PACKAGE_sing-box-tiny=y" >> ../../.config
-  echo "CONFIG_SING_BOX_TINY_BUILD_ACME=y" >> ../../.config
-  echo "CONFIG_SING_BOX_TINY_BUILD_GVISOR=y" >> ../../.config
-  echo "CONFIG_SING_BOX_TINY_BUILD_QUIC=y" >> ../../.config
-  echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
+  # echo "✅ momo"
+  # git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
+  # echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_momo=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_sing-box-tiny=y" >> ../../.config
+  # echo "CONFIG_SING_BOX_TINY_BUILD_ACME=y" >> ../../.config
+  # echo "CONFIG_SING_BOX_TINY_BUILD_GVISOR=y" >> ../../.config
+  # echo "CONFIG_SING_BOX_TINY_BUILD_QUIC=y" >> ../../.config
+  # echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
+
+  echo "✅ honk"
+  git clone --depth=1 https://github.com/daeuniverse/openwrt-packages
+  echo "CONFIG_PACKAGE_luci-app-honk=y" >> ../../.config
+  echo "# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set" >> ../../.config
+  echo "CONFIG_KERNEL_BPF_EVENTS=y" >> ../../.config
+  echo "CONFIG_KERNEL_CGROUP_BPF=y" >> ../../.config
+  echo "CONFIG_KERNEL_DEBUG_INFO=y" >> ../../.config
+  echo "CONFIG_KERNEL_DEBUG_INFO_BTF=y" >> ../../.config
+  echo "CONFIG_KERNEL_DYNAMIC_FTRACE=y" >> ../../.config
+  echo "CONFIG_KERNEL_FUNCTION_TRACER=y" >> ../../.config
+  echo "CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y" >> ../../.config
+  echo "CONFIG_KERNEL_NAMESPACES=y" >> ../../.config
+  echo "CONFIG_KERNEL_NET_NS=y" >> ../../.config
 
 fi
 
