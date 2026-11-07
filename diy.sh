@@ -1,45 +1,5 @@
 #!/usr/bin/env bash
 
-CFG=package/base-files/files/bin/config_generate
-# 修改机器名称
-sed -i 's/ponwrt/PonWrt/g' $CFG
-# 修改默认IP
-sed -i 's/192.168.1.1/10.0.0.1/g' $CFG
-# 修改时区
-sed -i "s/'UTC'/'CST-8'\n    set system.@system[-1].zonename='Asia\/Shanghai'/g" $CFG
-
-# 替换默认主题,并移除其他主题依赖
-sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-light/Makefile
-# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-nginx/Makefile
-# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-ssl-nginx/Makefile
-
-sed -i "19aexport TERM=xterm" package/base-files/files/etc/profile
-
-echo 'mountpoint -q /sys/fs/bpf || mount -t bpf bpffs /sys/fs/bpf' >> package/base-files/files/etc/profile
-
-# 跟更默认设置
-sed -i '/uci commit/d' $CFG
-echo "uci -q del system.ntp.server" >> $CFG
-echo "uci -q add_list system.ntp.server='ntp.aliyun.com'" >> $CFG
-echo "uci -q add_list system.ntp.server='ntp.tencent.com'" >> $CFG
-echo "uci -q add_list network.lan.dns='114.114.114.114'" >> $CFG
-echo "uci -q add_list network.lan.dns='119.29.29.29'" >> $CFG
-echo "uci -q add_list dhcp.@dnsmasq[0].server='114.114.114.114'" >> $CFG
-echo "uci -q add_list dhcp.@dnsmasq[0].server='119.29.29.29'" >> $CFG
-echo "uci -q del network.wan" >> $CFG
-echo "uci -q set network.wan='interface'" >> $CFG
-echo "uci -q set network.wan.device='pon0.41'" >> $CFG
-echo "uci -q set network.wan.proto='pppoe'" >> $CFG
-echo "uci -q set network.wan.username='15955067171'" >> $CFG
-echo "uci -q set network.wan.password='00700196'" >> $CFG
-echo "uci -q set network.wan.norelease='1'" >> $CFG
-echo "uci -q del network.globals.ula_prefix" >> $CFG
-echo "uci -q del network.wan6" >> $CFG
-echo "uci -q set pon.line0_omci.loid='34550140977430000000'" >> $CFG
-
-
-echo "uci commit" >> $CFG
-
 # 添加第三方仓库
 mkdir -p package/custom
 cd package/custom
@@ -53,7 +13,7 @@ if [ $ADD_PLUGIN ]; then
   # echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
   # echo "CONFIG_PACKAGE_momo=y" >> ../../.config
   # echo "CONFIG_PACKAGE_sing-box-tiny=y" >> ../../.config
-  # echo "CONFIG_SING_BOX_TINY_BUILD_ACME=y" >> ../../.config
+  # echo "# CONFIG_SING_BOX_TINY_BUILD_ACME is not set" >> ../../.config
   # echo "CONFIG_SING_BOX_TINY_BUILD_GVISOR=y" >> ../../.config
   # echo "CONFIG_SING_BOX_TINY_BUILD_QUIC=y" >> ../../.config
   # echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
@@ -72,6 +32,7 @@ if [ $ADD_PLUGIN ]; then
   echo "CONFIG_KERNEL_NAMESPACES=y" >> ../../.config
   echo "CONFIG_KERNEL_NET_NS=y" >> ../../.config
   echo "CONFIG_PACKAGE_curl=y" >> ../../.config
+  echo 'mountpoint -q /sys/fs/bpf || mount -t bpf bpffs /sys/fs/bpf' >> ../base-files/files/etc/profile
 
 fi
 
@@ -92,7 +53,52 @@ if [ -f "$PODIR/zh_Hans/luci-app-airoha-npu.po" ]; then
   echo "✅ po 改名: luci-app-airoha-npu.po -> airoha-npu.po（luci.mk 按 LUCI_BASENAME 查找）"
 fi
 
+##====================分隔符====================##
+
 cd ../base-files/files
+
+CFG=bin/config_generate
+
+# 修改机器名称
+sed -i 's/ponwrt/PonWrt/g' $CFG
+# 修改默认IP
+sed -i 's/192.168.1.1/10.0.0.1/g' $CFG
+# 修改时区
+sed -i "s/'UTC'/'CST-8'\n    set system.@system[-1].zonename='Asia\/Shanghai'/g" $CFG
+
+# 替换默认主题,并移除其他主题依赖
+sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-light/Makefile
+# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-nginx/Makefile
+# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-ssl-nginx/Makefile
+
+# 更改默认设置
+sed -i '/uci commit/d' $CFG
+echo "uci -q del system.ntp.server" >> $CFG
+echo "uci -q add_list system.ntp.server='ntp.aliyun.com'" >> $CFG
+echo "uci -q add_list system.ntp.server='ntp.tencent.com'" >> $CFG
+echo "uci -q add_list network.lan.dns='114.114.114.114'" >> $CFG
+echo "uci -q add_list network.lan.dns='119.29.29.29'" >> $CFG
+echo "uci -q add_list dhcp.@dnsmasq[0].server='114.114.114.114'" >> $CFG
+echo "uci -q add_list dhcp.@dnsmasq[0].server='119.29.29.29'" >> $CFG
+echo "uci -q del network.wan" >> $CFG
+echo "uci -q set network.wan='interface'" >> $CFG
+echo "uci -q set network.wan.device='pon0.41'" >> $CFG
+echo "uci -q set network.wan.proto='pppoe'" >> $CFG
+echo "uci -q set network.wan.username='15955067171'" >> $CFG
+echo "uci -q set network.wan.password='00700196'" >> $CFG
+echo "uci -q set network.wan.norelease='1'" >> $CFG
+echo "uci -q del network.globals.ula_prefix" >> $CFG
+echo "uci -q del network.wan6" >> $CFG
+echo "uci -q set pon.line0_omci.loid='34550140977430000000'" >> $CFG
+
+echo "uci commit" >> $CFG
+
+# 添加 环境变量
+sed -i "19aexport TERM=xterm" etc/profile
+
+# 修改root密码
+sed -i "/root/d" etc/shadow
+echo 'root:$5$JuUAcy1OfW7hdOQz$/haSm.ZEJQJy9WCZZSYw8OgHCgDxR/kyL7oVtJKk7o6:20759:0:99999:7:::' >> etc/shadow
 
 # authorized_keys
 mkdir -p etc/dropbear

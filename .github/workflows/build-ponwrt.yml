@@ -264,6 +264,7 @@ jobs:
             echo ""
             echo "---"
             echo "> 安装前请用 AN758x-Stock2UBI 备份原厂 flash，刷机后恢复 PON/校准数据。"
+            echo "> 默认root密码是：password"
           } >> release.txt
 
       - name: Upload OpenWrt To Release
