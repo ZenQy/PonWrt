@@ -7,32 +7,38 @@ cd package/custom
 # 保留需要的软件
 if [ $ADD_PLUGIN ]; then
 
-  # echo "✅ momo"
-  # git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
-  # echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
-  # echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
-  # echo "CONFIG_PACKAGE_momo=y" >> ../../.config
-  # echo "CONFIG_PACKAGE_sing-box-tiny=y" >> ../../.config
-  # echo "# CONFIG_SING_BOX_TINY_BUILD_ACME is not set" >> ../../.config
-  # echo "CONFIG_SING_BOX_TINY_BUILD_GVISOR=y" >> ../../.config
-  # echo "CONFIG_SING_BOX_TINY_BUILD_QUIC=y" >> ../../.config
-  # echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
+  echo "✅ momo"
+  git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
+  echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
+  echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
+  echo "CONFIG_PACKAGE_momo=y" >> ../../.config
+  echo "CONFIG_PACKAGE_sing-box-tiny=y" >> ../../.config
+  echo "# CONFIG_SING_BOX_TINY_BUILD_ACME is not set" >> ../../.config
+  echo "CONFIG_SING_BOX_TINY_BUILD_GVISOR=y" >> ../../.config
+  echo "CONFIG_SING_BOX_TINY_BUILD_QUIC=y" >> ../../.config
+  echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
 
-  echo "✅ honk"
-  git clone --depth=1 https://github.com/kenzok8/openwrt-honk
-  echo "CONFIG_PACKAGE_luci-app-honk=y" >> ../../.config
-  echo "# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set" >> ../../.config
-  echo "CONFIG_KERNEL_BPF_EVENTS=y" >> ../../.config
-  echo "CONFIG_KERNEL_CGROUP_BPF=y" >> ../../.config
-  echo "CONFIG_KERNEL_DEBUG_INFO=y" >> ../../.config
-  echo "CONFIG_KERNEL_DEBUG_INFO_BTF=y" >> ../../.config
-  echo "CONFIG_KERNEL_DYNAMIC_FTRACE=y" >> ../../.config
-  echo "CONFIG_KERNEL_FUNCTION_TRACER=y" >> ../../.config
-  echo "CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y" >> ../../.config
-  echo "CONFIG_KERNEL_NAMESPACES=y" >> ../../.config
-  echo "CONFIG_KERNEL_NET_NS=y" >> ../../.config
-  echo "CONFIG_PACKAGE_curl=y" >> ../../.config
-  echo 'mountpoint -q /sys/fs/bpf || mount -t bpf bpffs /sys/fs/bpf' >> ../base-files/files/etc/profile
+  echo "✅ adguardhome"
+  echo "CONFIG_PACKAGE_luci-app-adguardhome" >> ../../.config
+
+  # echo "✅ honk"
+  # git clone --depth=1 https://github.com/kenzok8/openwrt-honk
+  # echo "CONFIG_PACKAGE_luci-app-honk=y" >> ../../.config
+  # echo "# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set" >> ../../.config
+  # echo "CONFIG_KERNEL_BPF_EVENTS=y" >> ../../.config
+  # echo "CONFIG_KERNEL_CGROUP_BPF=y" >> ../../.config
+  # echo "CONFIG_KERNEL_DEBUG_INFO=y" >> ../../.config
+  # echo "CONFIG_KERNEL_DEBUG_INFO_BTF=y" >> ../../.config
+  # echo "CONFIG_KERNEL_DYNAMIC_FTRACE=y" >> ../../.config
+  # echo "CONFIG_KERNEL_FUNCTION_TRACER=y" >> ../../.config
+  # echo "CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y" >> ../../.config
+  # echo "CONFIG_KERNEL_NAMESPACES=y" >> ../../.config
+  # echo "CONFIG_KERNEL_NET_NS=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_curl=y" >> ../../.config
+  # CFG=../base-files/files/etc/rc.local
+  # sed -i '/exit 0/d' $CFG
+  # echo 'mountpoint -q /sys/fs/bpf || mount -t bpf bpffs /sys/fs/bpf' >> $CFG
+  # echo 'exit 0' >> $CFG
 
 fi
 
