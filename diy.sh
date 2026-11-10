@@ -19,7 +19,7 @@ if [ $ADD_PLUGIN ]; then
   echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
 
   echo "✅ adguardhome"
-  echo "CONFIG_PACKAGE_luci-app-adguardhome" >> ../../.config
+  echo "CONFIG_PACKAGE_luci-app-adguardhome=y" >> ../../.config
 
   # echo "✅ honk"
   # git clone --depth=1 https://github.com/kenzok8/openwrt-honk
