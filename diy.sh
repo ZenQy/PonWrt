@@ -18,9 +18,6 @@ if [ $ADD_PLUGIN ]; then
   echo "CONFIG_SING_BOX_TINY_BUILD_QUIC=y" >> ../../.config
   echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
 
-  echo "✅ adguardhome"
-  echo "CONFIG_PACKAGE_luci-app-adguardhome=y" >> ../../.config
-
   # echo "✅ honk"
   # git clone --depth=1 https://github.com/kenzok8/openwrt-honk
   # echo "CONFIG_PACKAGE_luci-app-honk=y" >> ../../.config
@@ -82,10 +79,10 @@ sed -i '/uci commit/d' $CFG
 echo "uci -q del system.ntp.server" >> $CFG
 echo "uci -q add_list system.ntp.server='ntp.aliyun.com'" >> $CFG
 echo "uci -q add_list system.ntp.server='ntp.tencent.com'" >> $CFG
-echo "uci -q add_list network.lan.dns='114.114.114.114'" >> $CFG
-echo "uci -q add_list network.lan.dns='119.29.29.29'" >> $CFG
+echo "uci -q add_list network.lan.dns='10.0.0.1'" >> $CFG
 echo "uci -q add_list dhcp.@dnsmasq[0].server='114.114.114.114'" >> $CFG
 echo "uci -q add_list dhcp.@dnsmasq[0].server='119.29.29.29'" >> $CFG
+echo "uci -q del dhcp.@dnsmasq[0].dns_redirect" >> $CFG
 echo "uci -q del network.wan" >> $CFG
 echo "uci -q set network.wan='interface'" >> $CFG
 echo "uci -q set network.wan.device='pon0.41'" >> $CFG
