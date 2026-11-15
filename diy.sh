@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+# 替换默认主题,并移除其他主题依赖
+sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-light/Makefile
+# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-nginx/Makefile
+# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-ssl-nginx/Makefile
+
 # 添加第三方仓库
 mkdir -p package/custom
 cd package/custom
@@ -37,6 +42,21 @@ if [ $ADD_PLUGIN ]; then
   # echo 'mountpoint -q /sys/fs/bpf || mount -t bpf bpffs /sys/fs/bpf' >> $CFG
   # echo 'exit 0' >> $CFG
 
+  echo "✅ timecontrol"
+  git clone --depth=1 https://github.com/gaobin89/luci-app-timecontrol
+  echo "CONFIG_PACKAGE_luci-app-timecontrol=y" >> ../../.config
+
+  # echo "✅ adguardhome"
+  # git clone --depth=1 https://github.com/MinimaxFlora/luci-app-adguardhome
+  # rm -rf ../feeds/luci/luci-app-adguardhome
+  # echo "CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_luci-app-adguardhome=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_adguardhome=y" >> ../../.config
+
+  echo "✅ smartdns"
+  echo "CONFIG_PACKAGE_luci-app-smartdns=y" >> ../../.config
+  echo "CONFIG_PACKAGE_luci-app-smartdns_INCLUDE_WebUI=y" >> ../../.config
+
 fi
 
 echo "✅ pon-status + natmode"
@@ -69,18 +89,13 @@ sed -i 's/192.168.1.1/10.0.0.1/g' $CFG
 # 修改时区
 sed -i "s/'UTC'/'CST-8'\n    set system.@system[-1].zonename='Asia\/Shanghai'/g" $CFG
 
-# 替换默认主题,并移除其他主题依赖
-sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-light/Makefile
-# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-nginx/Makefile
-# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' package/feeds/luci/luci-ssl-nginx/Makefile
-
 # 更改默认设置
 sed -i '/uci commit/d' $CFG
 echo "uci -q del system.ntp.server" >> $CFG
 echo "uci -q add_list system.ntp.server='ntp.aliyun.com'" >> $CFG
 echo "uci -q add_list system.ntp.server='ntp.tencent.com'" >> $CFG
 echo "uci -q add_list network.lan.dns='10.0.0.1'" >> $CFG
-echo "uci -q add_list dhcp.@dnsmasq[0].server='114.114.114.114'" >> $CFG
+echo "uci -q add_list dhcp.@dnsmasq[0].server='223.5.5.5'" >> $CFG
 echo "uci -q add_list dhcp.@dnsmasq[0].server='119.29.29.29'" >> $CFG
 echo "uci -q del dhcp.@dnsmasq[0].dns_redirect" >> $CFG
 echo "uci -q del network.wan" >> $CFG
