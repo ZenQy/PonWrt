@@ -42,9 +42,9 @@ if [ $ADD_PLUGIN ]; then
   # echo 'mountpoint -q /sys/fs/bpf || mount -t bpf bpffs /sys/fs/bpf' >> $CFG
   # echo 'exit 0' >> $CFG
 
-  echo "✅ timecontrol"
-  git clone --depth=1 https://github.com/gaobin89/luci-app-timecontrol
-  echo "CONFIG_PACKAGE_luci-app-timecontrol=y" >> ../../.config
+  # echo "✅ timecontrol"
+  # git clone --depth=1 https://github.com/gaobin89/luci-app-timecontrol
+  # echo "CONFIG_PACKAGE_luci-app-timecontrol=y" >> ../../.config
 
   # echo "✅ adguardhome"
   # git clone --depth=1 https://github.com/MinimaxFlora/luci-app-adguardhome
@@ -53,9 +53,11 @@ if [ $ADD_PLUGIN ]; then
   # echo "CONFIG_PACKAGE_luci-app-adguardhome=y" >> ../../.config
   # echo "CONFIG_PACKAGE_adguardhome=y" >> ../../.config
 
-  echo "✅ smartdns"
-  echo "CONFIG_PACKAGE_luci-app-smartdns=y" >> ../../.config
-  echo "CONFIG_PACKAGE_luci-app-smartdns_INCLUDE_WebUI=y" >> ../../.config
+  # echo "✅ smartdns"
+  # git clone --depth=1 https://github.com/pymumu/luci-app-smartdns
+  # rm -rf ../feeds/luci/luci-app-smartdns
+  # echo "CONFIG_PACKAGE_luci-app-smartdns=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_luci-app-smartdns_INCLUDE_smartdns_ui=y" >> ../../.config
 
 fi
 
@@ -91,13 +93,45 @@ sed -i "s/'UTC'/'CST-8'\n    set system.@system[-1].zonename='Asia\/Shanghai'/g"
 
 # 更改默认设置
 sed -i '/uci commit/d' $CFG
+# NTP
 echo "uci -q del system.ntp.server" >> $CFG
 echo "uci -q add_list system.ntp.server='ntp.aliyun.com'" >> $CFG
 echo "uci -q add_list system.ntp.server='ntp.tencent.com'" >> $CFG
-echo "uci -q add_list network.lan.dns='10.0.0.1'" >> $CFG
-echo "uci -q add_list dhcp.@dnsmasq[0].server='223.5.5.5'" >> $CFG
-echo "uci -q add_list dhcp.@dnsmasq[0].server='119.29.29.29'" >> $CFG
+# dnsmasq-DNS
+if [ $ADD_PLUGIN ]; then
+  # echo "uci -q set dhcp.@dnsmasq[0].port='0'" >> $CFG
+  # # smartdns
+  # echo "uci -q add smartdns server" >> $CFG
+  # echo "uci -q set smartdns.@server[0].enabled='1'" >> $CFG
+  # echo "uci -q set smartdns.@server[0].name='阿里'" >> $CFG
+  # echo "uci -q set smartdns.@server[0].ip='223.5.5.5'" >> $CFG
+  # echo "uci -q add smartdns server" >> $CFG
+  # echo "uci -q set smartdns.@server[1].enabled='1'" >> $CFG
+  # echo "uci -q set smartdns.@server[1].name='腾讯'" >> $CFG
+  # echo "uci -q set smartdns.@server[1].ip='119.29.29.29'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].auto_set_dnsmasq='1'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].ui='1'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].tcp_server='0'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].tls_server='0'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].doh_server='0'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].ipv6_server='0'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].seconddns_tcp_server='0'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].seconddns_enabled='1'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].seconddns_port='5353'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].old_port='53'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].old_enabled='1'" >> $CFG
+  # echo "uci -q set smartdns.@smartdns[0].old_auto_set_dnsmasq='1'" >> $CFG
+else
+  echo "uci -q add_list dhcp.@dnsmasq[0].server='223.5.5.5'" >> $CFG
+  echo "uci -q add_list dhcp.@dnsmasq[0].server='119.29.29.29'" >> $CFG
+fi
 echo "uci -q del dhcp.@dnsmasq[0].dns_redirect" >> $CFG
+# dnsmasq-DHCP
+echo "uci -q add dhcp host" >> $CFG
+echo "uci -q set dhcp.@host[0].name='JDBox_HouYi'" >> $CFG
+echo "uci -q set dhcp.@host[0].ip='10.0.0.111'" >> $CFG
+echo "uci -q add_list dhcp.@host[0].mac='dc:d8:7c:51:12:12'" >> $CFG
+# 网络
 echo "uci -q del network.wan" >> $CFG
 echo "uci -q set network.wan='interface'" >> $CFG
 echo "uci -q set network.wan.device='pon0.41'" >> $CFG
@@ -107,16 +141,22 @@ echo "uci -q set network.wan.password='00700196'" >> $CFG
 echo "uci -q set network.wan.norelease='1'" >> $CFG
 echo "uci -q del network.globals.ula_prefix" >> $CFG
 echo "uci -q del network.wan6" >> $CFG
+echo "uci -q add_list network.lan.dns='10.0.0.1'" >> $CFG
+# PON
+echo "uci -q set pon.line0.mode='xgpon'" >> $CFG
 echo "uci -q set pon.line0_omci.loid='34550140977430000000'" >> $CFG
 
 echo "uci commit" >> $CFG
+
+# repositories
+echo "sed -i '/pon/d' /etc/apk/repositories.d/distfeeds.list" >> $CFG
 
 # 添加 环境变量
 sed -i "19aexport TERM=xterm" etc/profile
 
 # 修改root密码
-sed -i "/root/d" etc/shadow
-echo 'root:$5$JuUAcy1OfW7hdOQz$/haSm.ZEJQJy9WCZZSYw8OgHCgDxR/kyL7oVtJKk7o6:20759:0:99999:7:::' >> etc/shadow
+# sed -i "/root/d" etc/shadow
+# echo 'root:$5$JuUAcy1OfW7hdOQz$/haSm.ZEJQJy9WCZZSYw8OgHCgDxR/kyL7oVtJKk7o6:20759:0:99999:7:::' >> etc/shadow
 
 # authorized_keys
 mkdir -p etc/dropbear
