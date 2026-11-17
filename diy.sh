@@ -12,52 +12,52 @@ cd package/custom
 # 保留需要的软件
 if [ $ADD_PLUGIN ]; then
 
-  echo "✅ momo"
-  git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
-  echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
-  echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
-  echo "CONFIG_PACKAGE_momo=y" >> ../../.config
-  echo "CONFIG_PACKAGE_sing-box-tiny=y" >> ../../.config
-  echo "# CONFIG_SING_BOX_TINY_BUILD_ACME is not set" >> ../../.config
-  echo "CONFIG_SING_BOX_TINY_BUILD_GVISOR=y" >> ../../.config
-  echo "CONFIG_SING_BOX_TINY_BUILD_QUIC=y" >> ../../.config
-  echo "CONFIG_SING_BOX_TINY_BUILD_TAILSCALE=y" >> ../../.config
+  CFG=../base-files/files/bin/config_generate
 
-  # echo "✅ honk"
-  # git clone --depth=1 https://github.com/kenzok8/openwrt-honk
-  # echo "CONFIG_PACKAGE_luci-app-honk=y" >> ../../.config
-  # echo "# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set" >> ../../.config
-  # echo "CONFIG_KERNEL_BPF_EVENTS=y" >> ../../.config
-  # echo "CONFIG_KERNEL_CGROUP_BPF=y" >> ../../.config
-  # echo "CONFIG_KERNEL_DEBUG_INFO=y" >> ../../.config
-  # echo "CONFIG_KERNEL_DEBUG_INFO_BTF=y" >> ../../.config
-  # echo "CONFIG_KERNEL_DYNAMIC_FTRACE=y" >> ../../.config
-  # echo "CONFIG_KERNEL_FUNCTION_TRACER=y" >> ../../.config
-  # echo "CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y" >> ../../.config
-  # echo "CONFIG_KERNEL_NAMESPACES=y" >> ../../.config
-  # echo "CONFIG_KERNEL_NET_NS=y" >> ../../.config
-  # echo "CONFIG_PACKAGE_curl=y" >> ../../.config
-  # CFG=../base-files/files/etc/rc.local
-  # sed -i '/exit 0/d' $CFG
-  # echo 'mountpoint -q /sys/fs/bpf || mount -t bpf bpffs /sys/fs/bpf' >> $CFG
-  # echo 'exit 0' >> $CFG
+  # echo "✅ momo"
+  # git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
+  # echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_momo=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_sing-box=y" >> ../../.config
+  # echo "uci -q set momo.config.core_only='1'" >> $CFG
+
+  echo "✅ honk"
+  git clone --depth=1 https://github.com/kenzok8/openwrt-honk
+  echo "CONFIG_PACKAGE_luci-app-honk=y" >> ../../.config
+  echo "# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set" >> ../../.config
+  echo "CONFIG_KERNEL_BPF_EVENTS=y" >> ../../.config
+  echo "CONFIG_KERNEL_CGROUP_BPF=y" >> ../../.config
+  echo "CONFIG_KERNEL_DEBUG_INFO=y" >> ../../.config
+  echo "CONFIG_KERNEL_DEBUG_INFO_BTF=y" >> ../../.config
+  echo "CONFIG_KERNEL_DYNAMIC_FTRACE=y" >> ../../.config
+  echo "CONFIG_KERNEL_FUNCTION_TRACER=y" >> ../../.config
+  echo "CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y" >> ../../.config
+  echo "CONFIG_KERNEL_NAMESPACES=y" >> ../../.config
+  echo "CONFIG_KERNEL_NET_NS=y" >> ../../.config
+  echo "CONFIG_PACKAGE_curl=y" >> ../../.config
 
   # echo "✅ timecontrol"
   # git clone --depth=1 https://github.com/gaobin89/luci-app-timecontrol
   # echo "CONFIG_PACKAGE_luci-app-timecontrol=y" >> ../../.config
 
-  # echo "✅ adguardhome"
-  # git clone --depth=1 https://github.com/MinimaxFlora/luci-app-adguardhome
-  # rm -rf ../feeds/luci/luci-app-adguardhome
-  # echo "CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y" >> ../../.config
-  # echo "CONFIG_PACKAGE_luci-app-adguardhome=y" >> ../../.config
-  # echo "CONFIG_PACKAGE_adguardhome=y" >> ../../.config
+  echo "✅ adguardhome"
+  git clone --depth=1 https://github.com/MinimaxFlora/luci-app-adguardhome
+  rm -rf ../feeds/luci/luci-app-adguardhome
+  echo "CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y" >> ../../.config
+  echo "CONFIG_PACKAGE_luci-app-adguardhome=y" >> ../../.config
+  echo "CONFIG_PACKAGE_adguardhome=y" >> ../../.config
+  echo "uci -q del dhcp.@dnsmasq[0].dns_redirect" >> $CFG
+  echo "uci -q set dhcp.@dnsmasq[0].port='0'" >> $CFG
+
 
   # echo "✅ smartdns"
   # git clone --depth=1 https://github.com/pymumu/luci-app-smartdns
   # rm -rf ../feeds/luci/luci-app-smartdns
   # echo "CONFIG_PACKAGE_luci-app-smartdns=y" >> ../../.config
   # echo "CONFIG_PACKAGE_luci-app-smartdns_INCLUDE_smartdns_ui=y" >> ../../.config
+  # echo "uci -q del dhcp.@dnsmasq[0].dns_redirect" >> $CFG
+  # echo "uci -q set dhcp.@dnsmasq[0].port='0'" >> $CFG
 
 fi
 
@@ -98,34 +98,11 @@ echo "uci -q del system.ntp.server" >> $CFG
 echo "uci -q add_list system.ntp.server='ntp.aliyun.com'" >> $CFG
 echo "uci -q add_list system.ntp.server='ntp.tencent.com'" >> $CFG
 # dnsmasq-DNS
-if [ $ADD_PLUGIN ]; then
-  # echo "uci -q set dhcp.@dnsmasq[0].port='0'" >> $CFG
-  # # smartdns
-  # echo "uci -q add smartdns server" >> $CFG
-  # echo "uci -q set smartdns.@server[0].enabled='1'" >> $CFG
-  # echo "uci -q set smartdns.@server[0].name='阿里'" >> $CFG
-  # echo "uci -q set smartdns.@server[0].ip='223.5.5.5'" >> $CFG
-  # echo "uci -q add smartdns server" >> $CFG
-  # echo "uci -q set smartdns.@server[1].enabled='1'" >> $CFG
-  # echo "uci -q set smartdns.@server[1].name='腾讯'" >> $CFG
-  # echo "uci -q set smartdns.@server[1].ip='119.29.29.29'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].auto_set_dnsmasq='1'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].ui='1'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].tcp_server='0'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].tls_server='0'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].doh_server='0'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].ipv6_server='0'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].seconddns_tcp_server='0'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].seconddns_enabled='1'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].seconddns_port='5353'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].old_port='53'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].old_enabled='1'" >> $CFG
-  # echo "uci -q set smartdns.@smartdns[0].old_auto_set_dnsmasq='1'" >> $CFG
-else
+echo "uci -q set dhcp.@dnsmasq[0].noresolv='1'" >> $CFG
+if [ !$ADD_PLUGIN ]; then
   echo "uci -q add_list dhcp.@dnsmasq[0].server='223.5.5.5'" >> $CFG
   echo "uci -q add_list dhcp.@dnsmasq[0].server='119.29.29.29'" >> $CFG
 fi
-echo "uci -q del dhcp.@dnsmasq[0].dns_redirect" >> $CFG
 # dnsmasq-DHCP
 echo "uci -q add dhcp host" >> $CFG
 echo "uci -q set dhcp.@host[0].name='JDBox_HouYi'" >> $CFG
@@ -163,4 +140,3 @@ mkdir -p etc/dropbear
 echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCm/fzBKSSrwR8taYQURb/0p21tBpk6QCL9JviqUOvj zenith@linux' > etc/dropbear/authorized_keys
 
 echo "🎉 diy.sh 执行完毕"
-exit 0
