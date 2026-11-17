@@ -143,6 +143,7 @@ jobs:
           echo "✅ 状态插件校验通过"
 
       - name: Download toolchain sources
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.add_plugin }}
         run: |
           cd $OPENWRT_PATH
 
@@ -178,6 +179,7 @@ jobs:
           echo "✅ 工具链源码校验通过"
 
       - name: Download packages
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.add_plugin }}
         run: |
           cd $OPENWRT_PATH
           for i in 1 2 3; do
@@ -206,6 +208,7 @@ jobs:
           echo "PROFILE=$PROFILE" >> $GITHUB_ENV
 
       - name: Generate Firmware
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.add_plugin }}
         run: |
           cd $OPENWRT_PATH
           echo "开始编译 / 机型: ${PROFILE}"
@@ -233,9 +236,10 @@ jobs:
         id: organize
         if: success()
         run: |
+          mkdir -p $OPENWRT_PATH/bin/targets/$DEVICE_TARGET/$DEVICE_SUBTARGET
           cd $OPENWRT_PATH/bin/targets/$DEVICE_TARGET/$DEVICE_SUBTARGET
           cp $OPENWRT_PATH/.config ponwrt.config
-          rm -rf packages
+          rm -rf packages *.buildinfo
           echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
           echo "status=success" >> "$GITHUB_OUTPUT"
 
