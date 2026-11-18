@@ -89,6 +89,9 @@ jobs:
 
       - name: Cache
         uses: stupidloud/cachewrtbuild@main
+        with:
+          ccache: "true"
+          prefix: ${{ env.OPENWRT_PATH }}
 
       - name: Install Feeds
         run: |
