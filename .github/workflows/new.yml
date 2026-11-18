@@ -89,9 +89,6 @@ jobs:
 
       - name: Cache
         uses: stupidloud/cachewrtbuild@main
-        with:
-          ccache: "true"
-          prefix: ${{ env.OPENWRT_PATH }}-ubuntu2604
 
       - name: Install Feeds
         run: |
