@@ -81,7 +81,7 @@ jobs:
             mold mtd-utils ninja-build pbzip2 pigz pkg-config \
             python3-dev python3-setuptools rsync subversion \
             swig texinfo time u-boot-tools unzip wget \
-            xsltproc xxd zlib1g-dev zstd
+            xsltproc xxd zlib1g-dev zstd golang
 
       - name: Clone Source Code
         run: |
