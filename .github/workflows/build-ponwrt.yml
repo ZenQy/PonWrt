@@ -1,4 +1,4 @@
-name: Build PonWrt
+name: Build PonWrt (New)
 
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   Build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # 350 分钟接近 GitHub-hosted 6 小时上限；首次冷构建（工具链+全量 kmod）
     # 在 4 核 16G runner 上可能超时，建议拆出 toolchain-only 预热 job。
     timeout-minutes: 350
@@ -37,7 +37,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@main
+        uses: actions/checkout@v7
 
       - name: Check Server Performance
         run: |
@@ -45,31 +45,45 @@ jobs:
           echo "分配的服务器性能有限，若选择的插件过多，务必注意CPU性能！"
           echo -e "已知CPU型号（降序）：8370C，8272CL，8171M，E5-2673 \n"
           echo "--------------------------CPU信息--------------------------"
-          echo "CPU物理数量：$(cat /proc/cpuinfo | grep "physical id" | sort | uniq | wc -l)"
-          echo -e "CPU核心信息：$(cat /proc/cpuinfo | grep name | cut -f2 -d: | uniq -c) \n"
+          echo "CPU物理数量：$(grep "physical id" /proc/cpuinfo | sort -u | wc -l)"
+          echo -e "CPU核心信息：$(grep "model name" /proc/cpuinfo | cut -f2 -d: | uniq -c) \n"
           echo "--------------------------内存信息--------------------------"
           echo "已安装内存详细信息："
-          echo -e "$(sudo lshw -short -C memory | grep GiB) \n"
+          echo -e "$(sudo lshw -short -C memory | grep GiB || free -h) \n"
           echo "--------------------------硬盘信息--------------------------"
-          echo "硬盘数量：$(ls /dev/sd* | grep -v [1-9] | wc -l)" && df -hT
+          lsblk -d -o NAME,SIZE,MODEL
+          df -hT
 
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: true
 
       - name: Initialization Environment
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo timedatectl set-timezone "$TZ"
-          sudo apt-get -yqq autoremove --purge
-          sudo apt-get -yqq clean
-          sudo bash -c 'bash <(curl -s https://build-scripts.immortalwrt.org/init_build_environment.sh)'
-          sudo apt-get -yqq install golang
+          sudo apt-get update -qq --fix-missing
+          sudo apt-get -y autoremove --purge
+          sudo apt-get -y clean
+
+          sudo apt-get install -y --no-install-recommends \
+            bc binutils-gold bison build-essential bzip2 ccache clang \
+            ecj fastjar file flex g++ gawk gcc gcc-arm* g++-multilib gcc-multilib\
+            gettext git glibc-source help2man libelf-dev liblzma-dev libncurses-dev \
+            libssl-dev make meson mold mtd-utils ninja-build pbzip2 pigz pkg-config \
+            python3-dev python3-setuptools rsync subversion swig texinfo time \
+            u-boot-tools unzip wget xsltproc xxd zlib1g-dev zstd golang
 
       - name: Clone Source Code
         run: |
           df -hT $GITHUB_WORKSPACE
-          mkdir upload
           git clone --depth=1 -b $REPO_BRANCH $REPO_URL openwrt
           cd openwrt
           echo "OPENWRT_PATH=$PWD" >> $GITHUB_ENV
@@ -200,11 +214,11 @@ jobs:
       - name: Generate Variables
         run: |
           cd $OPENWRT_PATH
-          DEVICE_TARGET=$(cat .config | grep CONFIG_TARGET_BOARD | awk -F '"' '{print $2}')
+          DEVICE_TARGET=$(grep CONFIG_TARGET_BOARD .config | awk -F '"' '{print $2}')
           echo "DEVICE_TARGET=$DEVICE_TARGET" >> $GITHUB_ENV
-          DEVICE_SUBTARGET=$(cat .config | grep CONFIG_TARGET_SUBTARGET | awk -F '"' '{print $2}')
+          DEVICE_SUBTARGET=$(grep CONFIG_TARGET_SUBTARGET .config | awk -F '"' '{print $2}')
           echo "DEVICE_SUBTARGET=$DEVICE_SUBTARGET" >> $GITHUB_ENV
-          PROFILE=$(cat .config | grep CONFIG_TARGET_PROFILE | awk -F '"' '{print $2}')
+          PROFILE=$(grep CONFIG_TARGET_PROFILE .config | awk -F '"' '{print $2}')
           PROFILE=${PROFILE#DEVICE_}
           echo "PROFILE=$PROFILE" >> $GITHUB_ENV
 
@@ -216,13 +230,10 @@ jobs:
           df -hT /
 
           if make -j$(nproc); then
-            echo "多线程编译成功"
-          elif make -j1; then
-            echo "单线程编译成功"
-          elif make -j1 V=s; then
-            echo "单线程详细日志编译成功"
+            echo "✅ 多线程编译成功"
           else
-            echo "编译失败"
+            echo "::warning::多线程编译失败，切换单线程输出详细错误日志..."
+            make -j1 V=s 2>&1 | tee build_error.log | tail -n 100
             exit 1
           fi
 
@@ -263,25 +274,21 @@ jobs:
             echo "| 编译时间 | $(date '+%Y-%m-%d %H:%M:%S') (Shanghai) |"
             echo ""
             echo "### 固件文件校验"
-            echo '```'
-            (cd "$FIRMWARE" && sha256sum * 2>/dev/null | grep -vE "sha256sums|packages")
-            echo '```'
+            echo '' (cd "$FIRMWARE" && sha256sum * 2>/dev/null | grep -vE "sha256sums|packages") echo ''
             echo ""
             echo "---"
             echo "> 安装前请用 AN758x-Stock2UBI 备份原厂 flash，刷机后恢复 PON/校准数据。"
             echo "> 默认root密码是：password"
-          } >> release.txt
+            } >> release.txt
 
       - name: Upload OpenWrt To Release
         if: steps.organize.outputs.status == 'success'
-        uses: ncipollo/release-action@v1
+        uses: softprops/action-gh-release@v2
         with:
-          allowUpdates: true
-          removeArtifacts: true
-          tag: v${{ env.DATE }}
+          tag_name: v${{ env.DATE }}
+          files: ${{ env.FIRMWARE }}/*
+          body_path: release.txt
           token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: ${{ env.FIRMWARE }}/*
-          bodyFile: release.txt
 
       - name: Delete older workflow runs and artifacts
         if: success()
