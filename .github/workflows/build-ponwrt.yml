@@ -69,7 +69,8 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo timedatectl set-timezone "$TZ"
-          sudo apt-get update -qq --fix-missing
+          sudo apt-get update
+          sudo apt-get --fix-broken install
           sudo apt-get -y autoremove --purge
           sudo apt-get -y clean
 
