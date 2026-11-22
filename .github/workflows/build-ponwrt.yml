@@ -159,7 +159,7 @@ jobs:
 
           for i in 1 2 3; do
             echo "===== 第 $i 次尝试: tools/toolchain download ====="
-            if make tools/download toolchain/download -j8; then
+            if make tools/install toolchain/install -j8; then
               echo "✅ 下载完成"
               break
             fi
