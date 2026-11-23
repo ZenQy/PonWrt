@@ -71,8 +71,7 @@ if [ $ADD_PLUGIN ]; then
   echo "uci -q set smartdns.@server[1].name='doh.pub'" >> $CFG
   echo "uci -q set smartdns.@server[1].ip='https://119.29.29.29/dns-query'" >> $CFG
   echo "uci -q set smartdns.@server[1].type='https'" >> $CFG
-  mkdir -p ../base-files/files/etc/smartdns
-  echo "server 114.114.114.114 -bootstrap-dns" > ../base-files/files/etc/smartdns/custom.conf
+  echo "echo 'server 114.114.114.114 -bootstrap-dns' > /etc/smartdns/custom.conf" >> $CFG
 
 fi
 
@@ -149,9 +148,9 @@ echo "sed -i '/pon/d' /etc/apk/repositories.d/distfeeds.list" >> $CFG
 sed -i "/TERM=xterm/d" etc/profile
 sed -i "19aexport TERM=xterm" etc/profile
 
-# 修改root密码
-# sed -i "/root/d" etc/shadow
-# echo 'root:$5$JuUAcy1OfW7hdOQz$/haSm.ZEJQJy9WCZZSYw8OgHCgDxR/kyL7oVtJKk7o6:20759:0:99999:7:::' >> etc/shadow
+修改root密码
+sed -i "/root/d" etc/shadow
+echo 'root:$5$JuUAcy1OfW7hdOQz$/haSm.ZEJQJy9WCZZSYw8OgHCgDxR/kyL7oVtJKk7o6:20759:0:99999:7:::' >> etc/shadow
 
 # authorized_keys
 mkdir -p etc/dropbear
