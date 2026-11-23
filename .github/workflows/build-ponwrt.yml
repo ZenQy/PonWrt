@@ -74,7 +74,7 @@ jobs:
           sudo apt-get -y autoremove --purge
           sudo apt-get -y clean
           sudo apt-get install -y \
-            bzip2 g++ gawk gcc git glibc-source libncurses-dev make golang
+            bzip2 clang g++ gawk gcc git glibc-source libncurses-dev make golang
 
       - name: Clone Source Code
         run: |
@@ -159,7 +159,7 @@ jobs:
 
           for i in 1 2 3; do
             echo "===== 第 $i 次尝试: tools/toolchain download ====="
-            if make tools/install toolchain/install -j8; then
+            if make tools/download toolchain/download -j8; then
               echo "✅ 下载完成"
               break
             fi
@@ -187,6 +187,13 @@ jobs:
             exit 1
           fi
           echo "✅ 工具链源码校验通过"
+
+      - name: install toolchain
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.add_plugin }}
+        run: |
+          cd $OPENWRT_PATH
+          make tools/install -j8
+          make toolchain/install -j8
 
       - name: Download packages
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.add_plugin }}
