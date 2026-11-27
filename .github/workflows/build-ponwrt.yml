@@ -188,13 +188,6 @@ jobs:
           fi
           echo "✅ 工具链源码校验通过"
 
-      - name: install toolchain
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.add_plugin }}
-        run: |
-          cd $OPENWRT_PATH
-          make tools/install -j8
-          make toolchain/install -j8
-
       - name: Download packages
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.add_plugin }}
         run: |
@@ -208,6 +201,13 @@ jobs:
           find dl -size -1024c -type f -exec ls -l {} \; 2>/dev/null
           find dl -size -1024c -type f -exec rm -f {} \; 2>/dev/null
           echo "dl 目录共 $(ls -1 dl 2>/dev/null | wc -l) 个文件"
+
+      - name: install toolchain
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.add_plugin }}
+        run: |
+          cd $OPENWRT_PATH
+          make tools/install -j8
+          make toolchain/install -j8
 
       - name: Setup upterm session
         uses: owenthereal/action-upterm@v2
@@ -276,7 +276,9 @@ jobs:
             echo "| 编译时间 | $(date '+%Y-%m-%d %H:%M:%S') (Shanghai) |"
             echo ""
             echo "### 固件文件校验"
-            echo '' (cd "$FIRMWARE" && sha256sum * 2>/dev/null | grep -vE "sha256sums|packages") echo ''
+            echo '```'
+            (cd "$FIRMWARE" && sha256sum * 2>/dev/null | grep -vE "sha256sums|packages")
+            echo '```'
             echo ""
             echo "---"
             echo "> 安装前请用 AN758x-Stock2UBI 备份原厂 flash，刷机后恢复 PON/校准数据。"
