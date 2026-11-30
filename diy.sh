@@ -14,13 +14,27 @@ if [ $ADD_PLUGIN ]; then
 
   CFG=../base-files/files/bin/config_generate
 
-  echo "✅ momo"
-  git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
-  echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
-  echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
-  echo "CONFIG_PACKAGE_momo=y" >> ../../.config
-  echo "CONFIG_PACKAGE_sing-box=y" >> ../../.config
-  echo "uci -q set momo.config.core_only='1'" >> $CFG
+  echo "✅ ZenQy/openwrt-pkgs"
+  git clone --depth=1 https://github.com/ZenQy/openwrt-pkgs
+
+  echo "CONFIG_PACKAGE_luci-app-sing-box=y" >> ../../.config
+  echo "CONFIG_PACKAGE_sing-box-dashboard=y" >> ../../.config
+
+  echo "CONFIG_PACKAGE_mcis=y" >> ../../.config
+
+  echo "CONFIG_PACKAGE_monitor-agent=y" >> ../../.config
+  echo "echo 'SERVER=https://s.940940.xyz' > /etc/monitor-agent/config" >> $CFG
+  echo "echo 'TOKEN=d8bd61606eb177728fb827ed88c65046319562f28974f95e7c43f64f601e4d35' >> /etc/monitor-agent/config" >> $CFG
+  echo "/etc/init.d/monitor-agent start" >> $CFG
+  echo "/etc/init.d/monitor-agent enable" >> $CFG
+
+  # echo "✅ momo"
+  # git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo
+  # echo "CONFIG_PACKAGE_luci-i18n-momo-zh-cn=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_luci-app-momo=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_momo=y" >> ../../.config
+  # echo "CONFIG_PACKAGE_sing-box=y" >> ../../.config
+  # echo "uci -q set momo.config.core_only='1'" >> $CFG
 
   # echo "✅ honk"
   # git clone --depth=1 https://github.com/kenzok8/openwrt-honk
@@ -123,7 +137,12 @@ echo "uci -q set dhcp.@host[0].name='JDBox_HouYi'" >> $CFG
 echo "uci -q set dhcp.@host[0].ip='10.0.0.111'" >> $CFG
 echo "uci -q add_list dhcp.@host[0].mac='dc:d8:7c:51:12:12'" >> $CFG
 echo "uci -q set dhcp.lan.dns_service='0'" >> $CFG
-echo "uci -q add_list dhcp.lan.dhcp_option='6,10.0.0.1'" >> $CFG
+if [ ! $ADD_PLUGIN ]; then
+  echo "uci -q add_list dhcp.lan.dhcp_option='6,10.0.0.1'" >> $CFG
+else
+  echo "uci -q add_list dhcp.lan.dhcp_option='6,223.5.5.5'" >> $CFG
+fi
+
 # 网络
 echo "uci -q del network.wan" >> $CFG
 echo "uci -q set network.wan='interface'" >> $CFG
