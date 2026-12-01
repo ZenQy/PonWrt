@@ -98,13 +98,13 @@ echo "✅ airoha-npu"
 git clone --depth=1 https://github.com/luanmuc/luci-app-airoha-npu
 echo "CONFIG_PACKAGE_luci-app-airoha-npu=y" >> ../../.config
 echo "CONFIG_PACKAGE_luci-i18n-airoha-npu-zh-cn=y" >> ../../.config
-PODIR="luci-app-airoha-npu/po"
-if [ -f "$PODIR/zh_Hans/luci-app-airoha-npu.po" ]; then
-  grep -q '^"Language:' "$PODIR/zh_Hans/luci-app-airoha-npu.po" || \
-    sed -i 's/^msgstr ""$/msgstr ""\n"Language: zh_Hans\\n"/' "$PODIR/zh_Hans/luci-app-airoha-npu.po"
-  mv "$PODIR/zh_Hans/luci-app-airoha-npu.po" "$PODIR/zh_Hans/airoha-npu.po"
-  echo "✅ po 改名: luci-app-airoha-npu.po -> airoha-npu.po（luci.mk 按 LUCI_BASENAME 查找）"
-fi
+# PODIR="luci-app-airoha-npu/po"
+# if [ -f "$PODIR/zh_Hans/luci-app-airoha-npu.po" ]; then
+#   grep -q '^"Language:' "$PODIR/zh_Hans/luci-app-airoha-npu.po" || \
+#     sed -i 's/^msgstr ""$/msgstr ""\n"Language: zh_Hans\\n"/' "$PODIR/zh_Hans/luci-app-airoha-npu.po"
+#   mv "$PODIR/zh_Hans/luci-app-airoha-npu.po" "$PODIR/zh_Hans/airoha-npu.po"
+#   echo "✅ po 改名: luci-app-airoha-npu.po -> airoha-npu.po（luci.mk 按 LUCI_BASENAME 查找）"
+# fi
 
 ##====================分隔符====================##
 
@@ -167,7 +167,7 @@ echo "sed -i '/pon/d' /etc/apk/repositories.d/distfeeds.list" >> $CFG
 sed -i "/TERM=xterm/d" etc/profile
 sed -i "19aexport TERM=xterm" etc/profile
 
-修改root密码
+# 修改root密码
 sed -i "/root/d" etc/shadow
 echo 'root:$5$JuUAcy1OfW7hdOQz$/haSm.ZEJQJy9WCZZSYw8OgHCgDxR/kyL7oVtJKk7o6:20759:0:99999:7:::' >> etc/shadow
 
