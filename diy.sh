@@ -98,13 +98,13 @@ echo "✅ airoha-npu"
 git clone --depth=1 https://github.com/luanmuc/luci-app-airoha-npu
 echo "CONFIG_PACKAGE_luci-app-airoha-npu=y" >> ../../.config
 echo "CONFIG_PACKAGE_luci-i18n-airoha-npu-zh-cn=y" >> ../../.config
-# PODIR="luci-app-airoha-npu/po"
-# if [ -f "$PODIR/zh_Hans/luci-app-airoha-npu.po" ]; then
-#   grep -q '^"Language:' "$PODIR/zh_Hans/luci-app-airoha-npu.po" || \
-#     sed -i 's/^msgstr ""$/msgstr ""\n"Language: zh_Hans\\n"/' "$PODIR/zh_Hans/luci-app-airoha-npu.po"
-#   mv "$PODIR/zh_Hans/luci-app-airoha-npu.po" "$PODIR/zh_Hans/airoha-npu.po"
-#   echo "✅ po 改名: luci-app-airoha-npu.po -> airoha-npu.po（luci.mk 按 LUCI_BASENAME 查找）"
-# fi
+PODIR="luci-app-airoha-npu/po"
+if [ -f "$PODIR/zh_Hans/luci-app-airoha-npu.po" ]; then
+  grep -q '^"Language:' "$PODIR/zh_Hans/luci-app-airoha-npu.po" || \
+    sed -i 's/^msgstr ""$/msgstr ""\n"Language: zh_Hans\\n"/' "$PODIR/zh_Hans/luci-app-airoha-npu.po"
+  mv "$PODIR/zh_Hans/luci-app-airoha-npu.po" "$PODIR/zh_Hans/airoha-npu.po"
+  echo "✅ po 改名: luci-app-airoha-npu.po -> airoha-npu.po（luci.mk 按 LUCI_BASENAME 查找）"
+fi
 
 ##====================分隔符====================##
 
@@ -137,7 +137,7 @@ echo "uci -q set dhcp.@host[0].name='JDBox_HouYi'" >> $CFG
 echo "uci -q set dhcp.@host[0].ip='10.0.0.111'" >> $CFG
 echo "uci -q add_list dhcp.@host[0].mac='dc:d8:7c:51:12:12'" >> $CFG
 echo "uci -q set dhcp.lan.dns_service='0'" >> $CFG
-if [ ! $ADD_PLUGIN ]; then
+if [ $ADD_PLUGIN ]; then
   echo "uci -q add_list dhcp.lan.dhcp_option='6,10.0.0.1'" >> $CFG
 else
   echo "uci -q add_list dhcp.lan.dhcp_option='6,223.5.5.5'" >> $CFG
@@ -151,6 +151,7 @@ echo "uci -q set network.wan.proto='pppoe'" >> $CFG
 echo "uci -q set network.wan.username='15955067171'" >> $CFG
 echo "uci -q set network.wan.password='00700196'" >> $CFG
 echo "uci -q set network.wan.norelease='1'" >> $CFG
+echo "uci -q set network.wan.keepalive='5 15'" >> $CFG
 echo "uci -q del network.globals.ula_prefix" >> $CFG
 echo "uci -q del network.wan6" >> $CFG
 echo "uci -q add_list network.lan.dns='223.5.5.5'" >> $CFG
@@ -176,7 +177,7 @@ mkdir -p etc/dropbear
 echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBCm/fzBKSSrwR8taYQURb/0p21tBpk6QCL9JviqUOvj zenith@linux' > etc/dropbear/authorized_keys
 
 # 设置定时任务
-mkdir -p etc/crontabs
-echo '0 4 * * * ifdown wan && sleep 5 && ifup wan' > etc/crontabs/root
+# mkdir -p etc/crontabs
+# echo '0 4 * * * ifdown wan && sleep 5 && ifup wan' > etc/crontabs/root
 
 echo "🎉 diy.sh 执行完毕"
