@@ -80,7 +80,13 @@ jobs:
           sudo apt-get -y autoremove --purge
           sudo apt-get -y clean
           sudo apt-get install -y \
-            bzip2 clang-19 g++ gawk gcc git glibc-source libncurses-dev make golang rustup python3 llvm
+            git make gcc g++ clang llvm lld rsync unzip bzip2 file gawk libncurses-dev rustup golang
+          # Rust
+          rustup toolchain install stable
+          rustup default stable
+          rustup target add aarch64-unknown-linux-musl
+          # Go
+          echo "GOROOT_BOOTSTRAP=$(go env GOROOT)" >> $GITHUB_ENV
 
       - name: Clone Source Code
         run: |
@@ -224,7 +230,7 @@ jobs:
         run: |
           mkdir -p $OPENWRT_PATH/bin/targets/$DEVICE_TARGET/$DEVICE_SUBTARGET
           cd $OPENWRT_PATH/bin/targets/$DEVICE_TARGET/$DEVICE_SUBTARGET
-          cp $OPENWRT_PATH/.config ponwrt.config
+          cp $OPENWRT_PATH/.config $CONFIG_FILE
           rm -rf packages *.buildinfo
           echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
           echo "status=success" >> "$GITHUB_OUTPUT"

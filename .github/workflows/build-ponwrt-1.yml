@@ -258,7 +258,7 @@ jobs:
         run: |
           mkdir -p $OPENWRT_PATH/bin/targets/$DEVICE_TARGET/$DEVICE_SUBTARGET
           cd $OPENWRT_PATH/bin/targets/$DEVICE_TARGET/$DEVICE_SUBTARGET
-          cp $OPENWRT_PATH/.config ponwrt.config
+          cp $OPENWRT_PATH/.config $CONFIG_FILE
           rm -rf packages *.buildinfo
           echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
           echo "status=success" >> "$GITHUB_OUTPUT"
